@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebolusverse • MangaDex Instant</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f0f1a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+        .ascii-logo {
+            font-family: monospace;
+            font-size: 24px;
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88;
+            letter-spacing: 4px;
+        }
+        .logo-text {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00ff88, #ff0066);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-left: 10px;
+        }
+        .main-title {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #00ff88);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            margin-top: 20px;
+        }
+        .subtitle {
+            color: #888;
+            font-size: 18px;
+        }
+        .badge-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .badge.vip { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; }
+        .badge.active { background: #00ff88; color: #000; }
+        .badge.anti { background: #ff0066; color: #fff; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0,255,136,0.2);
+        }
+        .stat-number {
+            font-size: 48px;
+            font-weight: 800;
+            color: #00ff88;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #888;
+            margin-top: 10px;
+        }
+        .search-section {
+            margin-bottom: 40px;
+        }
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        #searchInput {
+            flex: 2;
+            min-width: 250px;
+            padding: 14px 20px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            color: #fff;
+            font-size: 14px;
+        }
+        #genreFilter, #sortFilter {
+            flex: 0.5;
+            min-width: 150px;
+            padding: 14px 20px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .search-btn {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #00ff88, #00aa55);
+            border: none;
+            border-radius: 30px;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .search-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0,255,136,0.5);
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+        .manga-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .manga-card {
+            background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(255,0,102,0.1));
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(0,255,136,0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .manga-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #00ff88;
+            box-shadow: 0 0 25px rgba(0,255,136,0.3);
+        }
+        .manga-cover {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            background: #1a1a2e;
+        }
+        .manga-info {
+            padding: 15px;
+        }
+        .manga-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .manga-desc {
+            font-size: 12px;
+            color: #aaa;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .manga-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #666;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 40px 0;
+        }
+        .page-btn {
+            padding: 12px 24px;
+            background: rgba(0,255,136,0.2);
+            border: 1px solid #00ff88;
+            border-radius: 30px;
+            color: #00ff88;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .page-btn:hover {
+            background: #00ff88;
+            color: #000;
+            transform: scale(1.05);
+        }
+        .page-info {
+            font-size: 14px;
+            color: #888;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #0f0f1a);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid #00ff88;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: #fff;
+        }
+        .modal-cover {
+            width: 200px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .modal-title {
+            font-size: 28px;
+            color: #00ff88;
+            margin-bottom: 15px;
+        }
+        .modal-desc {
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .modal-chapters {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .footer a {
+            color: #00ff88;
+            text-decoration: none;
+        }
+        .small {
+            font-size: 11px;
+            color: #555;
+            margin-top: 10px;
+        }
+        @media (max-width: 768px) {
+            .main-title { font-size: 28px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .manga-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+            .manga-cover { height: 220px; }
+            .modal-content { width: 95%; margin: 10% auto; }
+            .search-bar { flex-direction: column; }
+            #searchInput, #genreFilter, #sortFilter, .search-btn { width: 100%; }
+        }
+        .manga-card {
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="ascii-logo">
+                ◆✦●▣◇○
+                <span class="logo-text">NEBOLUSVERSE</span>
+            </div>
+            <h1 class="main-title">📚 INSTANT MANGA LIBRARY 📚</h1>
+            <p class="subtitle">Powered by MangaDex API • Zero Loading • Direct Access</p>
+            <div class="badge-container">
+                <span class="badge vip">VIP ACCESS</span>
+                <span class="badge active">INSTANT MODE</span>
+                <span class="badge anti">ANTI-DELETE ON</span>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="mangaCount">0</div>
+                <div class="stat-label">Total Manga</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">⚡</div>
+                <div class="stat-label">Instant Access</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="apiStatus">●</div>
+                <div class="stat-label">API Status</div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Cari manga langsung...">
+                <select id="genreFilter">
+                    <option value="all">All Genres</option>
+                </select>
+                <select id="sortFilter">
+                    <option value="latest">Latest Updates</option>
+                    <option value="popular">Most Popular</option>
+                    <option value="alphabetical">A-Z</option>
+                </select>
+                <button id="searchBtn" class="search-btn">🔍 Search</button>
+            </div>
+        </div>
+
+        <div class="manga-grid" id="mangaGrid"></div>
+
+        <div class="pagination" id="pagination">
+            <button id="prevBtn" class="page-btn">◀ Previous</button>
+            <span id="pageInfo" class="page-info">Page 1</span>
+            <button id="nextBtn" class="page-btn">Next ▶</button>
+        </div>
+
+        <div id="modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>✦ NEBOLUSVERSE • MangaDex Instant API ✦</p>
+            <p class="small">API Key Active | Created by BELLIOT GANTENG</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_KEY = 'eqD3fYI5QegxdxwWWXNZLgiMUne95tc7';
+        const BASE_URL = 'https://api.mangadex.org';
+
+        let currentPage = 0;
+        let currentSearch = '';
+        let currentGenre = 'all';
+        let currentSort = 'latest';
+        let totalResults = 0;
+        let genreList = [];
+
+        async function init() {
+            document.getElementById('mangaGrid').innerHTML = '';
+            await Promise.all([loadGenres(), loadManga()]);
+            checkAPIStatus();
+        }
+
+        async function loadGenres() {
+            try {
+                const response = await fetch(`${BASE_URL}/manga/tag`);
+                const data = await response.json();
+                genreList = data.data;
+                const genreFilter = document.getElementById('genreFilter');
+                genreList.forEach(genre => {
+                    const attrs = genre.attributes;
+                    if (attrs.group === 'genre') {
+                        const option = document.createElement('option');
+                        option.value = attrs.name.en;
+                        option.textContent = attrs.name.en;
+                        genreFilter.appendChild(option);
+                    }
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadManga() {
+            try {
+                let url = `${BASE_URL}/manga?limit=24&offset=${currentPage * 24}&includes[]=cover_art`;
+                
+                if (currentSearch) url += `&title=${encodeURIComponent(currentSearch)}`;
+                
+                switch(currentSort) {
+                    case 'latest': url += `&order[updatedAt]=desc`; break;
+                    case 'popular': url += `&order[followedCount]=desc`; break;
+                    case 'alphabetical': url += `&order[title]=asc`; break;
+                }
+                
+                if (currentGenre !== 'all') {
+                    const genreTag = genreList.find(g => g.attributes.name.en === currentGenre);
+                    if (genreTag) url += `&includedTags[]=${genreTag.id}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                totalResults = data.total;
+                document.getElementById('mangaCount').textContent = Math.min(data.total, 1000);
+                renderManga(data.data);
+                updatePagination();
+            } catch(e) { console.error(e); }
+        }
+
+        function getCoverFile(manga) {
+            const coverRelation = manga.relationships?.find(rel => rel.type === 'cover_art');
+            return coverRelation?.attributes?.fileName || null;
+        }
+
+        function renderManga(mangaList) {
+            if (!mangaList || mangaList.length === 0) {
+                document.getElementById('mangaGrid').innerHTML = '<div style="text-align:center;padding:50px;">No manga found</div>';
+                return;
+            }
+            
+            document.getElementById('mangaGrid').innerHTML = mangaList.map(manga => {
+                const attrs = manga.attributes;
+                const title = attrs.title?.en || Object.values(attrs.title)[0] || 'Unknown';
+                const description = attrs.description?.en || 'No description';
+                const coverFile = getCoverFile(manga);
+                const coverUrl = coverFile ? `https://uploads.mangadex.org/covers/${manga.id}/${coverFile}` : 'https://via.placeholder.com/220x300?text=No+Cover';
+                const year = attrs.year || 'N/A';
+                const status = attrs.status || 'unknown';
+                
+                return `
+                    <div class="manga-card" onclick="showDetail('${manga.id}')">
+                        <img class="manga-cover" src="${coverUrl}" alt="${title}" onerror="this.src='https://via.placeholder.com/220x300?text=No+Cover'">
+                        <div class="manga-info">
+                            <div class="manga-title">${escapeHtml(title)}</div>
+                            <div class="manga-desc">${escapeHtml(description.substring(0, 100))}...</div>
+                            <div class="manga-meta">
+                                <span>📅 ${year}</span>
+                                <span>📖 ${status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function showDetail(mangaId) {
+            try {
+                const response = await fetch(`${BASE_URL}/manga/${mangaId}?includes[]=cover_art`);
+                const data = await response.json();
+                const manga = data.data;
+                const attrs = manga.attributes;
+                const title = attrs.title?.en || Object.values(attrs.title)[0] || 'Unknown';
+                const description = attrs.description?.en || 'No description';
+                const coverFile = getCoverFile(manga);
+                const coverUrl = coverFile ? `https://uploads.mangadex.org/covers/${manga.id}/${coverFile}` : 'https://via.placeholder.com/400x600?text=No+Cover';
+                
+                const chaptersResponse = await fetch(`${BASE_URL}/manga/${mangaId}/feed?limit=10&order[chapter]=desc`);
+                const chaptersData = await chaptersResponse.json();
+                const chapters = chaptersData.data || [];
+                
+                document.getElementById('modalBody').innerHTML = `
+                    <div style="text-align:center;">
+                        <img class="modal-cover" src="${coverUrl}" style="width:200px;border-radius:15px;">
+                        <h2 class="modal-title">${escapeHtml(title)}</h2>
+                        <div class="modal-desc">${escapeHtml(description)}</div>
+                        <div class="modal-chapters">
+                            <h3 style="color:#00ff88;margin-bottom:10px;">📖 Latest Chapters</h3>
+                            ${chapters.slice(0,10).map(ch => {
+                                const chAttrs = ch.attributes;
+                                return `<div style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);">
+                                    Chapter ${chAttrs.chapter || '?'}: ${chAttrs.title || 'No title'}
+                                    <span style="color:#666;font-size:11px;float:right;">${new Date(chAttrs.publishAt).toLocaleDateString()}</span>
+                                </div>`;
+                            }).join('')}
+                            ${chapters.length === 0 ? '<p>No chapters available</p>' : ''}
+                        </div>
+                    </div>
+                `;
+                document.getElementById('modal').style.display = 'block';
+            } catch(e) { console.error(e); }
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(Math.min(totalResults, 1000) / 24);
+            document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages || 1}`;
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+        }
+
+        function checkAPIStatus() {
+            fetch(`${BASE_URL}/ping`).then(r => {
+                document.getElementById('apiStatus').innerHTML = '●';
+                document.getElementById('apiStatus').style.color = '#00ff88';
+            }).catch(() => {
+                document.getElementById('apiStatus').innerHTML = '○';
+                document.getElementById('apiStatus').style.color = '#ff0066';
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('searchBtn').onclick = () => {
+            currentSearch = document.getElementById('searchInput').value;
+            currentPage = 0;
+            loadManga();
+        };
+        document.getElementById('genreFilter').onchange = () => {
+            currentGenre = document.getElementById('genreFilter').value;
+            currentPage = 0;
+            loadManga();
+        };
+        document.getElementById('sortFilter').onchange = () => {
+            currentSort = document.getElementById('sortFilter').value;
+            currentPage = 0;
+            loadManga();
+        };
+        document.getElementById('prevBtn').onclick = () => {
+            if (currentPage > 0) { currentPage--; loadManga(); window.scrollTo({top:0}); }
+        };
+        document.getElementById('nextBtn').onclick = () => {
+            currentPage++; loadManga(); window.scrollTo({top:0});
+        };
+        document.getElementById('searchInput').onkeypress = (e) => {
+            if (e.key === 'Enter') {
+                currentSearch = document.getElementById('searchInput').value;
+                currentPage = 0;
+                loadManga();
+            }
+        };
+        document.querySelector('.close').onclick = () => document.getElementById('modal').style.display = 'none';
+        window.onclick = (e) => { if(e.target === document.getElementById('modal')) document.getElementById('modal').style.display = 'none'; };
+
+        init();
+    </script>
+</body>
+</html>
